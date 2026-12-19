@@ -1,0 +1,35 @@
+# Publishes a release with an installable zip when a version tag such as v1.7.0 is pushed.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write  # needed to create the release
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build the zip
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          toc="$(sed -n 's/^## Version: *//p' LootScout.toc | tr -d '\r')"
+          if [ "$version" != "$toc" ]; then
+            echo "::error::The tag says $version, but LootScout.toc says $toc."
+            exit 1
+          fi
+          git archive --format=zip --prefix=LootScout/ -o "LootScout-$version.zip" HEAD -- \
+            '*.lua' LootScout.toc README.md LICENSE
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          gh release create "$GITHUB_REF_NAME" "LootScout-$version.zip" --verify-tag \
+            --title "LootScout $version" --generate-notes \
+            --notes "Download **LootScout-$version.zip** and unpack it into \`Interface/AddOns\`. The \"Source code\" files are not set up for the game."

@@ -21,11 +21,10 @@ You write rules for the items you care about. When you loot one that matches, Lo
 
 ## Installation
 
-1. Click **Code > Download ZIP** on this page and unpack it.
-2. Rename the `LootScout-main` folder to `LootScout`. The game won't load it under the other name.
-3. Move it to `Interface/AddOns` in your Hour of Twilight folder, so that you have `Interface/AddOns/LootScout/LootScout.toc`.
-4. Restart the game completely. After an update, `/reload` isn't always enough, because the game may not see new files until it restarts.
-5. Make sure LootScout is ticked in the AddOns list on the character screen.
+1. Download `LootScout-<version>.zip` from the [latest release](https://github.com/cogarg/LootScout/releases/latest). Skip the "Source code" files, because their folder has the wrong name for the game.
+2. Unpack it into `Interface/AddOns` in your Hour of Twilight folder, so that you have `Interface/AddOns/LootScout/LootScout.toc`.
+3. Restart the game completely. After an update, `/reload` isn't always enough, because the game may not see new files until it restarts.
+4. Make sure LootScout is ticked in the AddOns list on the character screen.
 
 ## Getting started
 
