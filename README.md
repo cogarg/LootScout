@@ -7,7 +7,7 @@ You write rules for the items you care about. When you loot one that matches, Lo
 ## Features
 
 - **Alerts** with a pop-up, a chat message and a sound, set per rule.
-- **Bag highlights** in each rule's own colour, in the stock bags and bank and in Bagnon.
+- **Bag and bank highlights** in each rule's own colour. They work in the stock bags, Bagnon, ElvUI and TBag.
 - **Rules** that can combine any of these:
   - Rarity and item level
   - Type: armor, weapons and jewelry, down to the slot or weapon type
@@ -55,6 +55,8 @@ You can drag the minimap button around the minimap, or hide it in **Settings > A
 **Excluded stats** need company. A rule with only excluded stats matches nothing, because it would otherwise flag almost everything.
 
 **Looks** can be added in three ways: drop an item on the box, shift-click an item, or type the item number of an original WotLK item (for example `49623` for Shadowmourne). You can also paste its Wowhead address. Items with the same model and textures count as the same look, but colour variants don't.
+
+**Bag addons:** use the versions of Bagnon, ElvUI and TBag from the Hour of Twilight launcher, as those are the ones LootScout is made for. Items in the Account Bank window aren't highlighted.
 
 ## License
 

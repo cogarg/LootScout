@@ -766,8 +766,13 @@ local minimapButton
 
 local function PlaceMinimapButton()
     local angle, radius = math.rad(LS.db.minimapAngle), Minimap:GetWidth() / 2 + 5
+    local x, y = math.cos(angle), math.sin(angle)
+    if GetMinimapShape and GetMinimapShape() == "SQUARE" then  -- as with ElvUI
+        local side = math.max(math.abs(x), math.abs(y))
+        x, y = x / side, y / side
+    end
     minimapButton:ClearAllPoints()
-    minimapButton:SetPoint("CENTER", Minimap, "CENTER", math.cos(angle) * radius, math.sin(angle) * radius)
+    minimapButton:SetPoint("CENTER", Minimap, "CENTER", x * radius, y * radius)
 end
 
 local function FollowCursor()

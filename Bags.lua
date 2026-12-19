@@ -1,4 +1,4 @@
--- Highlights matching items on bag and bank buttons: stock bags and Bagnon.
+-- Highlights matching items on bag and bank buttons: stock bags, Bagnon, ElvUI and TBag.
 local _, LS = ...
 
 local buttons = {}   -- button -> item link it shows
@@ -150,20 +150,37 @@ local function UpdateBagnon(button)
     if button:IsVisible() then LS:UpdateButton(button, button:GetItem()) end
 end
 
-local stockHooked, bagnonHooked
+local function UpdateElvUI(_, frame, bag, slot)
+    local button = frame.Bags[bag] and frame.Bags[bag][slot]
+    if button then LS:UpdateButton(button, GetContainerItemLink(bag, slot)) end
+end
+
+-- TBag can also show another character's bags, or the bank from afar; then only its saved link is right.
+local function UpdateTBag(button)
+    local item = TBag:GetItmFromFrame(TBag.BUTTONS, button)
+    local link = item and item[TBag.I_ITEMLINK]
+    if link and TBag:IsLive(button:GetParent():GetParent()) then
+        link = GetContainerItemLink(item[TBag.I_BAG], item[TBag.I_SLOT])
+    end
+    LS:UpdateButton(button, link ~= "" and link or nil)  -- TBag saves "" for an empty slot
+end
+
+local hooked = {}
+
+-- Hooks a function of another addon once, as soon as that addon has loaded.
+local function HookOnce(name, owner, method, update)
+    if hooked[name] or not (owner and owner[method]) then return end
+    hooked[name] = true
+    hooksecurefunc(owner, method, update)
+end
 
 function LS:HookBags()
-    if not stockHooked then
-        stockHooked = true
-        hooksecurefunc("ContainerFrame_Update", UpdateStockBag)
-        hooksecurefunc("BankFrameItemButton_Update", UpdateStockBank)
-    end
-    if not bagnonHooked and LibStub then
-        local ace = LibStub("AceAddon-3.0", true)
-        local bagnon = ace and ace:GetAddon("Bagnon", true)
-        if bagnon and bagnon.ItemSlot and bagnon.ItemSlot.Update then
-            bagnonHooked = true
-            hooksecurefunc(bagnon.ItemSlot, "Update", UpdateBagnon)
-        end
-    end
+    HookOnce("bags", _G, "ContainerFrame_Update", UpdateStockBag)
+    HookOnce("bank", _G, "BankFrameItemButton_Update", UpdateStockBank)
+    local ace = LibStub and LibStub("AceAddon-3.0", true)
+    local bagnon = ace and ace:GetAddon("Bagnon", true)
+    HookOnce("Bagnon", bagnon and bagnon.ItemSlot, "Update", UpdateBagnon)
+    local elvui = ace and ace:GetAddon("ElvUI", true)
+    HookOnce("ElvUI", elvui and elvui.Bags, "UpdateSlot", UpdateElvUI)
+    HookOnce("TBag", TBag and TBag.ItemButton, "Update", UpdateTBag)
 end
