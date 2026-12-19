@@ -1,0 +1,14 @@
+## Interface: 30300
+## Title: LootScout
+## Notes: Alerts you when loot matches your rules and highlights it in your bags. /lootscout
+## Version: 1.6.0
+## SavedVariables: LootScoutDB
+## OptionalDeps: Bagnon
+Core.lua
+Items.lua
+Catalysts.lua
+Looks.lua
+Rules.lua
+Alerts.lua
+Bags.lua
+Options.lua
