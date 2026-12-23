@@ -14,6 +14,7 @@ You write rules for the items you care about. When you loot one that matches, Lo
   - Armor material: cloth, leather, mail or plate
   - Catalyst, such as Skirmisher or Physician
   - Stats, with a lowest value, a lowest roll % or both
+  - How many of those stats must match: all of them, a number you choose, or as many as each item has room for
   - Weapon speed, as a range
   - Stats to exclude
   - Words in the item's name or tooltip
@@ -46,6 +47,8 @@ You can drag the minimap button around the minimap, or hide it in **Settings > A
 ## Good to know
 
 **Roll %** is where a stat falls in the range you see when you hold Alt. If a stat can roll 10 to 20, then 10 is 0%, 15 is 50% and 20 is 100%. The bonus shown in green next to a stat isn't counted as part of the roll.
+
+**Only count stats the item can have** is for rules with several stats. Items roll a set number of stats: armor, necks and rings get 2 primaries (Strength, Agility, Intellect, Spirit, Stamina) plus up to 3 other stats depending on rarity, while trinkets get 1 primary. With this ticked, an item needs as many of your listed primaries as it has, and as many of your listed other stats as it has, so a common item isn't left out for missing stats it could never have. At least one listed stat must match. Armor, weapon speed and DPS are always needed when you list them. A gem socket only counts against the rule if you list it.
 
 **Catalysts** are learned from the server. The first time you log in, LootScout asks about a sample of items for about a minute, so the list fills up gradually.
 

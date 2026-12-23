@@ -40,28 +40,74 @@ local function MatchesMaterial(rule, item)
     return MatchesType(rule, item)
 end
 
+-- The five stats an item rolls as primaries. Every other rolled stat, sockets included, takes one of
+-- the remaining slots. Armor, weapon speed and DPS are part of the item, not rolls.
+local PRIMARY = { ITEM_MOD_STRENGTH = true, ITEM_MOD_AGILITY = true, ITEM_MOD_INTELLECT = true,
+    ITEM_MOD_SPIRIT = true, ITEM_MOD_STAMINA = true }
+local SOCKET = "ITEM_MOD_ADDITONAL_SOCKET"
+local BASE = { RESISTANCE0_NAME = true, ITEM_MOD_DAMAGE_PER_SECOND = true, [LS.SPEED] = true }
+
+local function Group(key)
+    return BASE[key] and "base" or PRIMARY[key] and "primary" or "other"
+end
+
+-- How many of the rule's stats must match. With rule.fitItem, each group needs as many of the
+-- listed stats as the item has room for: an item with 1 primary and 2 other stats can match at
+-- most 1 listed primary and 2 listed others. Listed base stats are always needed.
+local function Needed(rule, stats)
+    if not rule.fitItem or rule.statsNeeded then
+        return { all = math.min(rule.statsNeeded or #rule.stats, #rule.stats) }
+    end
+    local listed, has, asked = { primary = 0, other = 0, base = 0 }, { primary = 0, other = 0 }, {}
+    for _, wanted in ipairs(rule.stats) do
+        local group = Group(wanted.key)
+        listed[group] = listed[group] + 1
+        asked[wanted.key] = true
+    end
+    -- A socket fills a slot, but it is welcome: it only counts against the rule if the rule lists it.
+    for key in pairs(stats) do
+        local group = Group(key)
+        if group ~= "base" and (key ~= SOCKET or asked[key]) then has[group] = has[group] + 1 end
+    end
+    return { primary = math.min(listed.primary, has.primary), other = math.min(listed.other, has.other),
+        base = listed.base }
+end
+
 -- true, false, or nil while the roll ranges are still loading.
 local function MatchesStats(rule, item)
     local stats, rolls = LS:GetStats(item), nil
-    local needed = math.min(rule.statsNeeded or #rule.stats, #rule.stats)
-    local hits, unknown = 0, 0
+    local needed = Needed(rule, stats)
+    local hits, unknown = {}, {}
     for _, wanted in ipairs(rule.stats) do
+        local group = needed.all and "all" or Group(wanted.key)
+        hits[group], unknown[group] = hits[group] or 0, unknown[group] or 0
         local value = stats[wanted.key]
         if value and value >= (wanted.min or 0) and value <= (wanted.max or math.huge) then
             if not wanted.roll then
-                hits = hits + 1
+                hits[group] = hits[group] + 1
             else
                 rolls = rolls or LS:GetRolls(item)
                 if not rolls then
-                    unknown = unknown + 1
+                    unknown[group] = unknown[group] + 1
                 elseif (rolls[wanted.key] or -1) >= wanted.roll then
-                    hits = hits + 1
+                    hits[group] = hits[group] + 1
                 end
             end
         end
     end
-    if hits >= needed then return true end
-    if hits + unknown >= needed then return nil end
+    -- Every group must reach its count, and at least one listed stat must match:
+    -- an item with room for none of them is not what the rule asks for.
+    local sure, possible, total, totalUnknown = true, true, 0, 0
+    for group, count in pairs(needed) do
+        local hit, maybe = hits[group] or 0, unknown[group] or 0
+        if hit < count then sure = false end
+        if hit + maybe < count then possible = false end
+        total, totalUnknown = total + hit, totalUnknown + maybe
+    end
+    if total == 0 then sure = false end
+    if total + totalUnknown == 0 then possible = false end
+    if sure then return true end
+    if possible then return nil end
     return false
 end
 

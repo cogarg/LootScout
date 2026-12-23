@@ -425,7 +425,7 @@ local function BuildStatBlock()
     ui.statBlock = block
     ui.statFooter = CreateFrame("Frame", nil, block)
     ui.statFooter:SetWidth(EDITOR_WIDTH)
-    ui.statFooter:SetHeight(ROW * 2 + 2)
+    ui.statFooter:SetHeight(ROW * 3 + 2)
     Button(ui.statFooter, "Add a stat", 110, 4, 0, function(self)
         local menu = {}
         for _, group in ipairs(LS.STAT_GROUPS) do
@@ -448,6 +448,18 @@ local function BuildStatBlock()
         local needed = tonumber(value)
         selected.statsNeeded = needed and needed >= 1 and needed or nil
     end, true)
+
+    ui.fitItem = Check(ui.statFooter, "Only count stats the item can have", 4, -50, function(on)
+        selected.fitItem = on or nil
+        if on then selected.statsNeeded = nil end
+        ShowRule(selected)
+        Changed()
+    end)
+    Tooltip(ui.fitItem, "Only count stats the item can have",
+        "Items roll a set number of primary stats (strength, agility, intellect, spirit, stamina) and other stats. "
+        .. "With this ticked, an item needs as many of your listed primaries as it has, and as many of your listed "
+        .. "other stats as it has; at least one must match. A common item with 2 primaries only needs your primaries, "
+        .. "an epic needs more. Armor, weapon speed and DPS are always needed when listed.")
 
     function ui.ShowExcluded()
         ui.excluded:SetText(Summary(selected.excluded, function(key) return LS.STAT_LABELS[key] or key end, "None"))
@@ -528,7 +540,7 @@ function ShowRule(rule)
     loading = true
     ui.scroll:Show()
     ui.empty:Hide()
-    for _, key in ipairs({ "enabled", "popup", "chat", "uncollected" }) do
+    for _, key in ipairs({ "enabled", "popup", "chat", "uncollected", "fitItem" }) do
         ui[key]:SetChecked(rule[key] and 1 or nil)
     end
     for _, key in ipairs({ "name", "minLevel", "maxLevel", "nameText", "tooltipText", "statsNeeded" }) do
@@ -546,11 +558,13 @@ function ShowRule(rule)
     end
     for i = #rule.stats + 1, #statRows do statRows[i]:Hide() end
     ui.statFooter:SetPoint("TOPLEFT", 0, -20 - #rule.stats * ROW)
-    ui.statBlock:SetHeight(72 + #rule.stats * ROW)
+    local several = #rule.stats > 1
+    ui.statBlock:SetHeight(72 + #rule.stats * ROW + (several and ROW or 0))
     ui.ShowExcluded()
     for _, widget in ipairs({ ui.needLabel, ui.statsNeeded }) do
-        if #rule.stats > 1 then widget:Show() else widget:Hide() end
+        if several and not rule.fitItem then widget:Show() else widget:Hide() end
     end
+    if several then ui.fitItem:Show() else ui.fitItem:Hide() end
 
     for i, look in ipairs(rule.looks) do
         local row = LookRow(i)
