@@ -737,6 +737,12 @@ local function BuildWindow()
     local title = window:CreateFontString(nil, "ARTWORK", "GameFontNormalLarge")
     title:SetPoint("TOP", 0, -16)
     title:SetText("LootScout")
+    local version = GetAddOnMetadata and GetAddOnMetadata("LootScout", "Version")
+    if version then
+        local label = window:CreateFontString(nil, "ARTWORK", "GameFontDisableSmall")
+        label:SetPoint("BOTTOMLEFT", title, "BOTTOMRIGHT", 4, 1)
+        label:SetText(version)
+    end
     local close = CreateFrame("Button", nil, window, "UIPanelCloseButton")
     close:SetPoint("TOPRIGHT", -6, -6)
 
