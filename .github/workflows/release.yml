@@ -24,12 +24,14 @@ jobs:
           fi
           git archive --format=zip --prefix=LootScout/ -o "LootScout-$version.zip" HEAD -- \
             '*.lua' LootScout.toc README.md LICENSE
+          # The same zip under a fixed name, so releases/latest/download/LootScout.zip always works.
+          cp "LootScout-$version.zip" LootScout.zip
 
       - name: Publish the release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           version="${GITHUB_REF_NAME#v}"
-          gh release create "$GITHUB_REF_NAME" "LootScout-$version.zip" --verify-tag \
+          gh release create "$GITHUB_REF_NAME" "LootScout-$version.zip" LootScout.zip --verify-tag \
             --title "LootScout $version" --generate-notes \
             --notes "Download **LootScout-$version.zip** and unpack it into \`Interface/AddOns\`. The \"Source code\" files are not set up for the game."
